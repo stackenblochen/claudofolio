@@ -3,6 +3,8 @@
 import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
 import SectionTitle from '../components/SectionTitle.astro';
+import DocTitle from '../components/styleguide/DocTitle.astro';
+import DocNav from '../components/styleguide/DocNav.astro';
 import Overview from '../components/Overview.astro';
 import StorySection from '../components/StorySection.astro';
 import ScreenGallery from '../components/ScreenGallery.astro';
@@ -35,6 +37,15 @@ import Portrait from '../components/Portrait.astro';
 import ContactBlock from '../components/ContactBlock.astro';
 import portrait from '../assets/portrait.webp';
 import ProjectGrid from '../components/ProjectGrid.astro';
+import HomeHero from '../components/HomeHero.astro';
+import ExperienceList from '../components/ExperienceList.astro';
+import ImageGrid from '../components/ImageGrid.astro';
+import PhotoWall from '../components/PhotoWall.astro';
+import StatementFlow from '../components/StatementFlow.astro';
+import MediaText from '../components/MediaText.astro';
+import BubbleArrow from '../components/BubbleArrow.astro';
+import wireLogo from '../assets/wire-logo-white.svg';
+import seereneLogo from '../assets/seerene-logo.svg';
 import cover from '../assets/placeholders/cover.svg';
 import screen from '../assets/placeholders/screen.svg';
 import square from '../assets/placeholders/square.svg';
@@ -69,7 +80,7 @@ const colors: (string | [string[], string, string, string, string, string])[] = 
   [['--text-default'], 'Body text', '--gray-400', '#9a9aab', '--gray-500', '#6a6b7c'],
   [['--text-strong'], 'Headings, labels, emphasis', '--gray-50', '#fafafc', '--gray-950', '#0d0d12'],
   [['--accent-positive'], 'Positive marks', '--color-green', '#00ff32', '--color-green-700', '#007a1d'],
-  [['--accent-primary', '--accent-link'], 'Links, focus ring, nav underline, timeline dot, errors, negative marks', '--color-salmon', '#fa8072', '--color-salmon-600', '#d03a24'],
+  [['--accent-primary', '--accent-link'], 'Links, focus ring, solid hover on nav pills and buttons, highlighted words, timeline dot, errors', '--color-salmon', '#fa8072', '--color-salmon-600', '#d03a24'],
   [['--selection-bg'], 'Text selection', '--color-salmon', '#fa8072', '--color-salmon', '#fa8072'],
 ];
 const bg = (v: string) => (v.startsWith('--') ? `var(${v})` : v);
@@ -95,6 +106,7 @@ const accents = [
   ['Green', '--color-green', '#00ff32', 'Positive marks in dark mode'],
   ['Green 700', '--color-green-700', '#007a1d', 'Positive marks in light mode (darker, for contrast)'],
 ];
+const tints = ['yellow', 'salmon', 'violet', 'blue', 'green', 'gray'];
 // Background gradients: the hue pairs of the former reveal effect (lib/pen.ts), shown as fixed swatches in both themes.
 const hue = Object.fromEntries(GRADIENT_HUES);
 const gradientPairs: [string, string][] = [
@@ -108,31 +120,32 @@ const gradients = gradientPairs.map(([a, b]) => {
 });
 const roles = [
   ['t-display', 'Display', 'Reserved display style'],
-  ['t-title', 'Title', 'H1: page, case and home titles (Clash Display; highlighted words in Telma)'],
-  ['t-quote', 'Quote', 'The design vision statement (Geist bold; highlighted words only coloured salmon)'],
-  ['t-heading', 'Heading', 'Lead statements, section and chapter titles, statement, home subline'],
+  ['t-title', 'Title', 'H1: page and case titles (Clash Display; highlighted words in salmon)'],
+  ['t-quote', 'Quote', 'The design vision statement (highlighted words in salmon)'],
+  ['t-heading', 'Heading', 'Lead statements, section and chapter titles, company names'],
   ['t-subheading', 'Subheading', 'Sub-chapters, card titles'],
-  ['t-body', 'Body', 'Paragraphs, lists, meta values, main navigation'],
-  ['t-label', 'Label', 'Eyebrows, meta labels, dates, footer, card summaries (weight 300)'],
+  ['t-body', 'Body', 'Paragraphs, lists, meta values (line height 1.45 × below 768 px)'],
+  ['t-label', 'Label', 'Eyebrows, meta labels, dates, footer, buttons, card summaries (weight 300)'],
   ['t-caption', 'Caption', 'Captions and notes below media (label size, italic, weight 300)'],
 ];
 const spaces = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const cards: CardData[] = [
-  { title: 'Project title', labels: ['Product Design', 'Design Systems'], summary: 'One-line summary of the project, 160 characters at most.', href: '#', cover, coverAlt: 'Placeholder cover' },
-  { title: 'Another project', labels: ['Prototyping'], summary: 'Cards show cover, short title, labels and summary.', href: '#', cover, coverAlt: 'Placeholder cover' },
+  { logo: { src: wireLogo, height: 20 }, tint: 'blue', title: 'Project title', labels: ['Product Design', 'Design Systems'], summary: 'One-line summary of the project, 160 characters at most.', href: '#', cover, coverAlt: 'Placeholder cover' },
+  { logo: { src: seereneLogo, height: 16 }, title: 'Another project', labels: ['Prototyping'], summary: 'Rows show logo, title and summary; bento cards omit the summary.', href: '#', cover, coverAlt: 'Placeholder cover' },
 ];
 ---
 
 <Base title="Styleguide" noindex description="Design system reference">
+  <DocNav />
   <PageHeader title="Styleguide">
     <p>Tokens and modules of this site. New pages use only what is on this page. The written rules are in <code>docs/foundations/</code>.</p>
   </PageHeader>
 
   <!-- ===== Tokens ===== -->
-  <SectionTitle id="colour">Colour</SectionTitle>
+  <DocTitle id="colour">Colour</DocTitle>
   <div class="container">
     <div class="measure-text">
-      <h3 class="t-subheading ghead">Gray ramp</h3>
+      <h3 class="doc-sub">Gray ramp</h3>
       <p class="t-label intro-note">One cool gray scale for both themes: backgrounds, surfaces, borders and default text all come from it. 950 is the darkest step, 50 the lightest.</p>
     </div>
     <div class="measure-media ramp">
@@ -144,7 +157,7 @@ const cards: CardData[] = [
       ))}
     </div>
     <div class="measure-text">
-      <h3 class="t-subheading ghead">Accent colours</h3>
+      <h3 class="doc-sub">Accent colours</h3>
       <p class="t-label intro-note">Salmon is the brand accent, green marks positive values. Each has a dark-mode step and a darker light-mode step so it keeps its contrast on the light page.</p>
     </div>
     <div class="measure-media ramp ramp--accent">
@@ -156,7 +169,19 @@ const cards: CardData[] = [
       ))}
     </div>
     <div class="measure-text">
-      <h3 class="t-subheading ghead">Semantic roles</h3>
+      <h3 class="doc-sub">Card tints</h3>
+      <p class="t-label intro-note">Set per case study with <code>teaserTint</code>. A tinted bento card shows the stage photo, zoomed to a different area per tint name, behind its cover. The <code>--tint-*</code> colours are kept for a solid wash.</p>
+    </div>
+    <div class="measure-media ramp">
+      {tints.map((t) => (
+        <figure class="rstep">
+          <span class="rchip" style={`background:var(--tint-${t})`}></span>
+          <figcaption class="t-label"><span class="gname">{t}</span><code>--tint-{t}</code></figcaption>
+        </figure>
+      ))}
+    </div>
+    <div class="measure-text">
+      <h3 class="doc-sub">Semantic roles</h3>
       <p class="t-label intro-note">Semantic roles with their dark and light values. Components use only the roles (<code>var(--bg-primary)</code> …), never the raw palette. Switch the theme in the nav to see the live result.</p>
     </div>
     <div class="measure-media">
@@ -176,13 +201,13 @@ const cards: CardData[] = [
     </div>
   </div>
 
-  <SectionTitle id="gradients">Background gradients</SectionTitle>
+  <DocTitle id="gradients">Background gradients</DocTitle>
   <div class="container">
     <div class="measure-text">
       <p class="t-label intro-note">A gradient is named <code>&lt;intensity&gt;-&lt;tonality&gt;</code>, for example <code>soft-yellow</code> or <code>active-blue</code>. <strong>Intensity</strong> says how loud it is (soft, calm, active), <strong>tonality</strong> says which colour family dominates (yellow, salmon, violet, blue, green, gray). So "an active gradient with blue tonality" is <code>active-blue</code>, and "a soft gradient with a yellowish tonality" is <code>soft-yellow</code>. Moods are short names for a few curated picks. Everything follows the theme: switch it in the nav to see dark and light. The definition lives in <code>src/lib/gradients.ts</code>; use <code>class="gradient gradient--active-blue"</code> (or the mood) in markup, or the tokens <code>--gradient-active-blue-top</code> / <code>-bottom</code> in CSS.</p>
     </div>
 
-    <div class="measure-text"><h3 class="t-subheading ghead">Moods</h3></div>
+    <div class="measure-text"><h3 class="doc-sub">Moods</h3></div>
     <div class="gradients gmoods measure-media">
       {MOODS.map((m) => (
         <figure class="gswatch">
@@ -194,7 +219,7 @@ const cards: CardData[] = [
 
     {INTENSITIES.map((intensity) => (
       <>
-        <div class="measure-text"><h3 class="t-subheading ghead">{intensity[0].toUpperCase() + intensity.slice(1)} <span class="t-label gnote">{INTENSITY_NOTES[intensity]}</span></h3></div>
+        <div class="measure-text"><h3 class="doc-sub">{intensity[0].toUpperCase() + intensity.slice(1)} <span class="t-label gnote">{INTENSITY_NOTES[intensity]}</span></h3></div>
         <div class="gradients gmatrix measure-media">
           {TONALITY_IDS.map((tonality) => {
             const g = gradientById(`${intensity}-${tonality}`);
@@ -214,7 +239,7 @@ const cards: CardData[] = [
     ))}
 
     <div class="measure-text">
-      <h3 class="t-subheading ghead">Shapes <span class="t-label gnote">Not linear: off-centre circles and ovals over the same two colours. The lighter colour glows in the centre, the darker one is the far edge. Add the shape class on top, <code>class="gradient gradient--calm-gray gradient--orb"</code>, or in a mock <code>stage="calm-gray:orb"</code>.</span></h3>
+      <h3 class="doc-sub">Shapes <span class="t-label gnote">Not linear: off-centre circles and ovals over the same two colours. The lighter colour glows in the centre, the darker one is the far edge. Add the shape class on top, <code>class="gradient gradient--calm-gray gradient--orb"</code>, or in a mock <code>stage="calm-gray:orb"</code>.</span></h3>
     </div>
     {SHAPE_IDS.map((shape) => (
       <div class="gradients gmatrix gshapes measure-media">
@@ -227,7 +252,7 @@ const cards: CardData[] = [
       </div>
     ))}
 
-    <div class="measure-text"><h3 class="t-subheading ghead">Home stage default</h3></div>
+    <div class="measure-text"><h3 class="doc-sub">Home stage default</h3></div>
     <div class="gradients measure-media">
       <figure class="gswatch">
         <div class="gfield gdefault"><span class="t-subheading">Hi, I’m Wolfgang</span></div>
@@ -249,7 +274,7 @@ const cards: CardData[] = [
     </details>
   </div>
 
-  <SectionTitle id="type">Typography</SectionTitle>
+  <DocTitle id="type">Typography</DocTitle>
   <div class="container"><div class="measure-text stack" style="--stack-gap: var(--space-6)">
     {roles.map(([cls, name, use]) => (
       <div class="row">
@@ -263,14 +288,15 @@ const cards: CardData[] = [
     </div>
   </div></div>
 
-  <SectionTitle id="spacing">Spacing</SectionTitle>
-  <div class="container"><div class="measure-media stack">
+  <DocTitle id="spacing">Spacing</DocTitle>
+  <div class="container"><div class="measure-text stack">
+    <p class="t-label">Section tokens are fluid: <code>--section-y</code> and <code>--chapter-gap</code>. Below 768 px they are fixed and tighter (40 px and 56 px).</p>
     {spaces.map((n) => (
       <div class="sp"><code class="t-label">--space-{n}</code><span class="bar" style={`width:var(--space-${n})`}></span></div>
     ))}
   </div></div>
 
-  <SectionTitle id="shape">Shape &amp; elevation</SectionTitle>
+  <DocTitle id="shape">Shape &amp; elevation</DocTitle>
   <div class="container"><div class="measure-media shapes">
     <div class="shape media-xs media-border"><span class="t-label">radius-xs 4 · border</span></div>
     <div class="shape media-s media-border"><span class="t-label">radius-s 8 · border</span></div>
@@ -279,30 +305,7 @@ const cards: CardData[] = [
     <div class="shape media-m media-border media-shadow"><span class="t-label">screenshot shadow</span></div>
   </div></div>
 
-  <SectionTitle id="link-demo">Links</SectionTitle>
-  <div class="container"><div class="measure-text prose">
-    <p>A <a href="#link-demo">text link</a> is in the strong text colour with a thin underline in the same colour; hover it for a thicker salmon underline. An <a href="https://example.com">external link</a>, an <a href="mailto:hello@example.com">email link</a> and a <a href="/cv.pdf">PDF download</a> end with an arrow. Contact and 404 use the same style as stand-alone links (<code>class="link"</code>).</p>
-    <p class="t-label">Quiet links, as in the footer (default text colour; hover for strong text and a salmon underline): <a class="link--quiet" href="#link-demo">Imprint</a> <a class="link--quiet" href="https://example.com">LinkedIn</a></p>
-  </div></div>
-
-  <SectionTitle id="button">Button</SectionTitle>
-  <div class="container"><div class="measure-text prose">
-    <p>A text pill for a page-level action (<code>.btn</code>), one style, no variants:</p>
-    <p class="icon-demo"><a class="btn t-label" href="#button">Explore</a><a class="btn t-label" href="#button">Contact</a></p>
-  </div></div>
-
-  <SectionTitle id="icon-button">Icon button</SectionTitle>
-  <div class="container"><div class="measure-text prose">
-    <p>One round, label-less button (<code>.icon-btn</code>) for single actions; the accessible name lives in <code>aria-label</code>. Default, with <code>data-on</code> (the second icon of a toggle) and the glass variant for use over media:</p>
-    <p class="icon-demo">
-      <button type="button" class="icon-btn" aria-label="Pause video"><Fragment set:html={pause.replace('<svg', '<svg class="icon-btn__a" aria-hidden="true"')} /><Fragment set:html={play.replace('<svg', '<svg class="icon-btn__b" aria-hidden="true"')} /></button>
-      <button type="button" class="icon-btn" data-on aria-label="Play video"><Fragment set:html={pause.replace('<svg', '<svg class="icon-btn__a" aria-hidden="true"')} /><Fragment set:html={play.replace('<svg', '<svg class="icon-btn__b" aria-hidden="true"')} /></button>
-      <button type="button" class="icon-btn" aria-label="Enter fullscreen"><Fragment set:html={maximize.replace('<svg', '<svg class="icon-btn__a" aria-hidden="true"')} /></button>
-      <span class="gradient gradient--calm-blue glass-demo"><button type="button" class="icon-btn icon-btn--glass" data-on aria-label="Exit fullscreen"><Fragment set:html={maximize.replace('<svg', '<svg class="icon-btn__a" aria-hidden="true"')} /><Fragment set:html={minimize.replace('<svg', '<svg class="icon-btn__b" aria-hidden="true"')} /></button></span>
-    </p>
-  </div></div>
-
-  <SectionTitle id="grid-demo">Grid</SectionTitle>
+  <DocTitle id="grid-demo">Grid</DocTitle>
   <div class="container grid-demo" data-grid-demo>
     <p class="t-label readout measure-text" data-readout>Reading grid values…</p>
     <div class="cols grid-12" aria-hidden="true">
@@ -325,9 +328,43 @@ const cards: CardData[] = [
     </table>
   </div>
 
+  <DocTitle id="link-demo">Links</DocTitle>
+  <div class="container"><div class="measure-text prose">
+    <p>A <a href="#link-demo">text link</a> is in the strong text colour with a thin underline in the same colour; hover it for a thicker salmon underline. An <a href="https://example.com">external link</a>, an <a href="mailto:hello@example.com">email link</a> and a <a href="/cv.pdf">PDF download</a> end with an arrow. Contact and 404 use the same style as stand-alone links (<code>class="link"</code>).</p>
+    <p class="t-label">Quiet links, as in the footer (default text colour; hover for strong text and a salmon underline): <a class="link--quiet" href="#link-demo">Imprint</a> <a class="link--quiet" href="https://example.com">LinkedIn</a></p>
+  </div></div>
+
+  <DocTitle id="button">Button</DocTitle>
+  <div class="container"><div class="measure-text stack">
+    <p>A text pill for a page-level action (<code>.btn</code>), one style, no variants. Hover is a solid salmon pill, the same as the main navigation:</p>
+    <p class="icon-demo"><a class="btn t-label" href="#button">Explore</a><a class="btn t-label" href="#button">Contact</a></p>
+  </div></div>
+
+  <DocTitle id="icon-button">Icon button</DocTitle>
+  <div class="container"><div class="measure-text prose">
+    <p>One round, label-less button (<code>.icon-btn</code>) for single actions; the accessible name lives in <code>aria-label</code>. Default, with <code>data-on</code> (the second icon of a toggle) and the glass variant for use over media:</p>
+    <p class="icon-demo">
+      <button type="button" class="icon-btn" aria-label="Pause video"><Fragment set:html={pause.replace('<svg', '<svg class="icon-btn__a" aria-hidden="true"')} /><Fragment set:html={play.replace('<svg', '<svg class="icon-btn__b" aria-hidden="true"')} /></button>
+      <button type="button" class="icon-btn" data-on aria-label="Play video"><Fragment set:html={pause.replace('<svg', '<svg class="icon-btn__a" aria-hidden="true"')} /><Fragment set:html={play.replace('<svg', '<svg class="icon-btn__b" aria-hidden="true"')} /></button>
+      <button type="button" class="icon-btn" aria-label="Enter fullscreen"><Fragment set:html={maximize.replace('<svg', '<svg class="icon-btn__a" aria-hidden="true"')} /></button>
+      <span class="gradient gradient--calm-blue glass-demo"><button type="button" class="icon-btn icon-btn--glass" data-on aria-label="Exit fullscreen"><Fragment set:html={maximize.replace('<svg', '<svg class="icon-btn__a" aria-hidden="true"')} /><Fragment set:html={minimize.replace('<svg', '<svg class="icon-btn__b" aria-hidden="true"')} /></button></span>
+    </p>
+  </div></div>
+
+  <DocTitle id="arrows">Back arrow and back to top</DocTitle>
+  <div class="container"><div class="measure-text prose">
+    <p>The rounded arrow (<code>BubbleArrow</code>) is used twice: as the back button that replaces the logo on sub pages (case studies, imprint, privacy, 404) and in the back-to-top button, bottom right after one screen of scrolling. Both hover in solid salmon.</p>
+    <p class="icon-demo"><BubbleArrow dir="left" size={22} /><BubbleArrow dir="up" size={22} /></p>
+  </div></div>
+
   <!-- ===== Text modules ===== -->
-  <SectionTitle id="text">Text modules</SectionTitle>
+  <DocTitle id="section-title">Section title (T3)</DocTitle>
+  <div class="demo-flush"><SectionTitle chapter>Selected work</SectionTitle></div>
+
+  <DocTitle id="text">Overview (T9)</DocTitle>
   <Overview sentences={['Overview (T9): the lead text, one to three sentences, in the same style as the About intro.', 'It sits on the text measure, with role, team and timeline as a row underneath.']} meta={[{ label: 'Role', value: 'Lead designer' }, { label: 'Team', value: '1 PM, 6 engineers' }, { label: 'Timeline', value: '6 months' }]} />
+
+  <DocTitle id="story">Story section (T10)</DocTitle>
   <StorySection number="01" title="Story section (T10)" id="sg-story">
     <p slot="problem">What the problem was and who it affected, in one or two sentences. <a href="#">Links are in the strong text colour with a salmon underline.</a></p>
     <p slot="decision">What I decided and why. <strong>Strong text uses the strong colour.</strong></p>
@@ -337,7 +374,17 @@ const cards: CardData[] = [
   <StorySection number="02" title="A section without the three beats" id="sg-plain">
     <p>Sections that do not fit the pattern use plain text: paragraphs of at most four sentences at the text measure, then the media underneath.</p>
   </StorySection>
+
+  <DocTitle id="screen-gallery">Screen gallery (I11)</DocTitle>
   <ScreenGallery title="Screen gallery (I11)" intro="Optional, after the story sections: more screens as cards, two per row." items={[{ src: screen, alt: 'Placeholder screen one', title: 'Screen title', category: 'Category' }, { src: screen, alt: 'Placeholder screen two', title: 'Another screen', category: 'Category' }, { src: screen, alt: 'Placeholder wide screen', title: 'A wide screen', category: 'Category', wide: true }]} />
+
+  <DocTitle id="experience-list">Experience list (I16)</DocTitle>
+  <ExperienceList items={[
+    { icon: 'route', title: 'End-to-end ownership', text: 'An outline icon in salmon, a title and one or two sentences.' },
+    { icon: 'components', title: 'Design systems', text: 'Two columns from 768 px, one below. No box around the items.' },
+  ]} />
+
+  <DocTitle id="timeline">Timeline and career entry (T8)</DocTitle>
   <Timeline>
     <CareerEntry company="Company" role="Senior product designer" dates="Jan 2021 – Present">
       <p>Career entry (T8) in a timeline: bullet on a line, company and role as subheading, dates as label.</p>
@@ -346,6 +393,8 @@ const cards: CardData[] = [
       <p>A second entry shows how the line connects the bullets.</p>
     </CareerEntry>
   </Timeline>
+
+  <DocTitle id="outcome">Outcome (T7)</DocTitle>
   <StorySection number="03" title="Outcome" closing>
     <ol>
       <li>The Outcome is a closing StorySection with an ordered list.</li>
@@ -355,8 +404,7 @@ const cards: CardData[] = [
   </StorySection>
 
   <!-- ===== Media modules ===== -->
-  <SectionTitle id="media">Media modules</SectionTitle>
-  <div class="gap"></div>
+  <DocTitle id="media">Figures and other media</DocTitle>
   <div class="container chapter-flow">
     <Figure src={diagram} alt="Placeholder wide figure" caption="Figure (I1): radius 12, border, shadow, natural height" />
     <Figure layout="pair" kind="image" images={[{ src: square, alt: 'Placeholder A' }, { src: square, alt: 'Placeholder B' }]} caption="Figure (I1), layout pair, kind image" />
@@ -373,6 +421,11 @@ const cards: CardData[] = [
     </Comparison>
     <ImageText image={illustration} title="Image + text (I5)">Short title, one or two sentences of explanation.</ImageText>
     <ImageText image={illustration} title="Second row">Repeat as often as needed.</ImageText>
+    <MediaText title="Media text (I12)">An optional sub-heading with a short text that introduces the media below it.</MediaText>
+    <ImageGrid items={[{ src: square, alt: 'Placeholder one' }, { src: square, alt: 'Placeholder two' }, { src: square, alt: 'Placeholder three' }]} />
+    <StatementFlow groups={[
+      { items: [{ title: 'Mission', text: 'Statement flow: one statement per card.' }, { title: 'Vision', text: 'Two per row from 768 px, all the same height.' }] },
+    ]} />
     <Embed src="about:blank" title="Placeholder interactive demo" poster={screen} posterAlt="Placeholder poster" note="Placeholder caption (tablet and mobile): the poster stands in for the demo below 992 px." caption="Embed (I7): interactive demo in an iframe, 12 cols, fixed height, radius 16. Optional caption, desktop and laptop only" />
     <div class="measure-media annotations">
       <div><Stamp class="demo-stamp" /><p class="t-label">Stamp (I8)</p></div>
@@ -381,8 +434,13 @@ const cards: CardData[] = [
     </div>
   </div>
 
-  <SectionTitle id="mocks">Mocks</SectionTitle>
-  <div class="gap"></div>
+  <DocTitle id="photo-wall">Photo wall (I19)</DocTitle>
+  <PhotoWall columns={[
+    [{ src: cover, alt: 'Placeholder photo one', ratio: 1.3 }, { src: square, alt: 'Placeholder photo two' }],
+    [{ src: square, alt: 'Placeholder photo three' }, { src: screen, alt: 'Placeholder photo four', ratio: 1.3 }],
+  ]} />
+
+  <DocTitle id="mocks">Mocks (I9)</DocTitle>
   <div class="container chapter-flow">
     <Mock size="media" stage="dusk" devices={[{ device: 'desktop', src: mockDesktop, alt: 'Meetings list in the desktop app' }]} caption="Mock (I9): desktop, solid bar, stage dusk" />
     <MediaRow>
@@ -418,10 +476,17 @@ const cards: CardData[] = [
     <Mock size="cover" layout="set" stage="sundown" devices={[{ device: 'browser', bar: 'https://app.wire.com', src: mockWeb, alt: 'Schedule a meeting in the web app' }, { device: 'ios', src: mockIos, alt: 'Conversation list on iOS' }]} caption="Set: browser and phone" />
     <Mock size="media" layout="row" stage="calm-violet" devices={[{ device: 'ios', src: mockIos, alt: 'Conversation list on iOS' }, { device: 'android', src: mockAndroid, alt: 'Conversation list on Android' }, { device: 'ios', src: mockIos, alt: 'Conversation list on iOS' }]} caption="Row of three phones" />
     <Mock size="media" theme="dark" devices={[{ device: 'desktop', src: mockDesktopDark, alt: 'Schedule a meeting, dark' }]} caption="No stage: a dark window gets the 1px outline" />
+    <MediaRow>
+      <Mock size="half" stage="fog" border="light" devices={[{ device: 'desktop', src: mockDesktop, alt: 'Meetings list in the desktop app' }]} caption="Stage border, light mode only" />
+      <Mock size="half" theme="dark" outline="both" devices={[{ device: 'desktop', src: mockDesktopDark, alt: 'Schedule a meeting, dark' }]} caption="Window outline in both modes" />
+    </MediaRow>
+    <MediaRow>
+      <Mock size="half" stage="soft-blue:horizon" devices={[{ device: 'none', src: mockDesktop, alt: 'Meetings list' }]} caption="Frameless on a stage" />
+      <Mock size="half" stage="soft-blue:horizon" devices={[{ device: 'none', zoom: 1.8, at: '35% 40%', src: mockDesktop, alt: 'Detail of the meetings list' }]} caption="Frameless, zoomed into a detail" />
+    </MediaRow>
   </div>
 
-  <SectionTitle id="schemas">Diagrams</SectionTitle>
-  <div class="gap"></div>
+  <DocTitle id="schemas">Diagrams (I10)</DocTitle>
   <div class="container chapter-flow">
     <Diagram size="media" fixed>
       <Schema width={1400} height={810} alt="Diagram: iOS, Android and Desktop feed a UI library, design tokens and a code library, which together form the Wire design system next to the native design system" caption="Schema (I10): live SVG on the theme-aware stage">
@@ -441,25 +506,38 @@ const cards: CardData[] = [
         <SchemaList x={813} y={567} title="Native Design System" items={['Native components', 'Native user flows', 'Accessibility']} />
       </Schema>
     </Diagram>
+    <Diagram size="media" fixed>
+      <Schema width={1400} height={300} alt="Diagram: the four pill variants, filled, outline, accent and quiet" caption="Pill variants: filled, outline, accent, quiet">
+        <SchemaPill x={110} y={113} w={260} h={74} label="Filled" />
+        <SchemaPill variant="outline" x={416} y={113} w={260} h={74} label="Outline" />
+        <SchemaPill variant="accent" x={722} y={113} w={260} h={74} label="Accent" />
+        <SchemaPill variant="quiet" x={1028} y={113} w={260} h={74} label="Quiet" />
+      </Schema>
+    </Diagram>
   </div>
 
-  <SectionTitle id="about-modules">Portrait &amp; contact</SectionTitle>
-  <div class="gap"></div>
+  <DocTitle id="about-modules">Portrait and contact (O1, O2)</DocTitle>
   <Portrait src={portrait} alt="Portrait" />
   <ContactBlock><p>Contact block: short invitation, then email, LinkedIn and CV rows from the site config.</p></ContactBlock>
 
   <!-- ===== Collections / heroes ===== -->
-  <SectionTitle id="grid">Project grid</SectionTitle>
+  <DocTitle id="grid">Project grid: bento (L1, default)</DocTitle>
   <div class="container grid-wrap"><ProjectGrid items={cards} /></div>
 
-  <SectionTitle id="hero">Case hero (mockup, confidential)</SectionTitle>
-  <CaseHero title="Case hero with stamp" labels={['Product Design', 'Design Systems']} image={cover} imageAlt="Placeholder cover" confidential />
+  <DocTitle id="grid-rows">Project grid: rows (L1)</DocTitle>
+  <div class="container grid-wrap"><ProjectGrid items={cards} variant="rows" /></div>
+
+  <DocTitle id="hero">Case hero: mockup, glow, confidential (H3)</DocTitle>
+  <CaseHero title="Case hero with *stamp*" image={cover} imageAlt="Placeholder cover" glow confidential />
+
+  <DocTitle id="home-hero">Home hero (H1)</DocTitle>
+  <HomeHero />
 </Base>
 
 <style>
   .icon-demo { display: flex; align-items: center; gap: var(--space-3); }
   .glass-demo { display: inline-flex; padding: var(--space-3); border-radius: var(--radius-m); }
-  .grid-demo { padding-top: var(--space-5); display: flex; flex-direction: column; gap: var(--space-4); }
+  .grid-demo { display: flex; flex-direction: column; gap: var(--space-4); }
   .readout { font-variant-numeric: tabular-nums; }
   .cols { row-gap: 0; }
   .col { grid-column: span 1 !important; height: 64px; background: color-mix(in srgb, var(--accent-primary) 18%, transparent); border-inline: 1px solid color-mix(in srgb, var(--accent-primary) 50%, transparent);
@@ -467,14 +545,17 @@ const cards: CardData[] = [
   .bars { display: flex; flex-direction: column; gap: var(--space-2); }
   .bar-row { background: var(--fill); padding: var(--space-2) var(--space-3); color: var(--text-strong); border-radius: var(--radius-xs); }
   .matrix { border-collapse: collapse; }
-  .matrix th, .matrix td { text-align: left; padding: var(--space-2) var(--space-3) var(--space-2) 0; border-bottom: 1px solid var(--border); }
+  .matrix th, .matrix td { text-align: left; padding: var(--space-2) var(--space-3); }
+  .matrix tbody tr:nth-child(odd) { background: var(--bg-secondary); }
+  @media (max-width: 767px) { .matrix th, .matrix td { padding-inline: var(--space-1); overflow-wrap: anywhere; } }
   .matrix th { color: var(--text-default); font-weight: 400; }
-  .intro-note { padding-top: var(--space-5); }
+  .intro-note { padding-top: var(--space-4); }
   /* semantic roles: a real grid, one ruled row per role, columns aligned */
   .colors { padding-top: var(--space-5); }
-  .crow { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) minmax(0, 1.05fr) minmax(0, 1.05fr); column-gap: var(--space-4); align-items: center; padding-block: var(--space-3); border-bottom: 1px solid var(--border); }
+  .crow { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) minmax(0, 1.05fr) minmax(0, 1.05fr); column-gap: var(--space-4); align-items: center; padding: var(--space-3); border-radius: var(--radius-m); }
+  .crow:nth-child(even):not(.chead) { background: var(--bg-secondary); }
   .chead { color: var(--text-default); padding-block: var(--space-2); }
-  .cgroup { color: var(--text-strong); padding-top: var(--space-6); padding-bottom: var(--space-2); border-bottom: 1px solid var(--border); }
+  .cgroup { color: var(--text-strong); padding: var(--space-7) var(--space-3) var(--space-3); }
   .cell { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
   .hex { text-transform: uppercase; }
   .ctoken, .chex { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -501,7 +582,10 @@ const cards: CardData[] = [
   .gfield { aspect-ratio: 16 / 10; border-radius: var(--radius-l); display: grid; place-items: center; padding: var(--space-4); text-align: center;
     background: linear-gradient(180deg, var(--g-top), var(--g-bottom)); }
   .gdefault { background: linear-gradient(180deg, var(--gradient-hero-top), var(--gradient-hero-bottom)); }
-  .ghead { margin-top: var(--space-7); display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-4); }
+  .doc-sub { margin-top: var(--space-9); display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-4);
+    font-family: var(--font-mono); font-size: 1.125rem; line-height: 1.4; font-weight: 500; color: var(--text-strong); }
+  .measure-text:first-child > .doc-sub:first-child { margin-top: 0; }
+  .demo-flush > :global(.section-title) { padding-top: 0; }
   .gnote { color: var(--text-default); }
   .gmatrix { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
   @media (min-width: 768px) { .gmatrix { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -520,7 +604,6 @@ const cards: CardData[] = [
   .bar { height: 12px; background: var(--color-salmon); display: block; }
   .shapes { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-5); padding-top: var(--space-5); }
   .shape { height: 120px; display: grid; place-items: center; background: var(--bg-secondary); }
-  .gap { height: var(--space-6); }
   .grid-wrap { margin-top: var(--space-6); }
   .annotations { display: flex; gap: var(--space-8); align-items: flex-end; }
   .annotations :global(.demo-stamp) { width: 220px; }

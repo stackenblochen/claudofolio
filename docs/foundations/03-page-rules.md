@@ -26,8 +26,8 @@ src/
   layouts/
     Base.astro           # <html>, fonts, tokens, header, footer, page transition
     CaseStudy.astro      # hero + overview + numbered story sections (slot, the Outcome as the last one) + other projects
-  pages/                 # index, about, styleguide, projects/[id]
-  lib/                   # site.ts (SITE, url(), highlight()), projects.ts, gradients.ts, prism.ts, lock.ts …
+  pages/                 # index, imprint, privacy, 404, styleguide, projects/[id] (about forwards to /#about)
+  lib/                   # site.ts (SITE, NAV, url(), highlight()), projects.ts, gradients.ts, lock.ts …
   styles/                # tokens.css, base.css, mock.css, frames/
   assets/                # images processed by astro:assets (AVIF/WebP, srcset); projects/<slug>/, doodles/
 public/
@@ -40,11 +40,11 @@ public/
 
 The schema is `src/content.config.ts` (Zod); it is the single source of truth for frontmatter, so it is not repeated here. The fields in short:
 
-- **Titles and teaser:** `title` (H1, sentence case, ≤ 70 chars, `*word*` marks a Telma highlight), `shortTitle` (card and `<title>`), `summary` (≤ 160, but aim for about 90 characters: the wide card shows three lines), `labels` (1–3 expertise pills, see L3 in `02-modules.md`), `tags`, `cover` + `coverAlt`, optional `thumb` (teaser as a `Mock`).
-- **Hero:** `heroVariant` (`mockup` | `backdrop`), `heroBackground`, `protected` (password gate; also shows the confidential stamp, so the stamp only appears on password-protected case studies).
-- **Meta:** `company`, `role`, `team`, `timeline`, `year`, `platforms`. The meta row shows only with at least three of role, team, timeline, platforms.
+- **Titles and teaser:** `title` (H1, sentence case, ≤ 70 chars, `*word*` marks a salmon highlight), `shortTitle` (card and `<title>`), `summary` (≤ 160, but aim for about 90 characters: the wide card shows three lines), `labels` (1–3 expertise names, see L3 in `02-modules.md`), `tags`, `cover` + `coverAlt`, optional `thumb` (teaser as a `Mock`), `teaserImage`, `teaserTint`, `coverFill`, `coverOutline`.
+- **Hero:** `heroVariant` (`mockup` | `backdrop`), `heroBackground`, `heroGlow`, `heroAlign`, `heroDim`, `protected` (password gate; also shows the confidential stamp, so the stamp only appears on password-protected case studies).
+- **Meta:** `company`, `role`, `team`, `timeline`, `year`, `platforms`. The meta row shows only with at least three of role, team, timeline, platforms (two with `showMeta`).
 - **Story:** `lead` (1–3 sentences). The outcome is the last `StorySection` in the MDX, see below.
-- **Housekeeping:** `order` (grid position), `status`: `hidden` (not built anywhere), `local` (dev server only), `staging` (local dev and GitHub Pages only) or `live` (also in the hallo-wl.de release, default).
+- **Housekeeping:** `order` (grid position), `status`: `hidden` (not built anywhere), `local` (dev server only), `staging` (local dev and GitHub Pages only) or `live` (also in the hallo-wl.de release, default); `comingSoon` shows a placeholder page in the release.
 
 The layout renders hero, overview and other projects from the frontmatter; the MDX body holds the numbered StorySections, the Outcome (`closing`) as the last one.
 
@@ -86,22 +86,15 @@ Same frame, with these sections suggested: **Where we were** (Comparison: today)
 
 | # | Block | Module | Rules |
 |---|---|---|---|
-| ★1 | Stage | `HomeHero` (+ `DoodleStack`) | Title-style headline ≤ 12 words: who + what + where, name highlighted. One subline. Doodle stack (pops up on its own, max 3 at a time) |
-| ★3 | Selected work | `SectionTitle` + `ProjectGrid` | All projects of the build by `order`. Card: cover, shortTitle, labels, summary |
-| ○4 | Demos / experiments | `ProjectGrid` (variant `compact`) | Links to standalone interactive demos |
-| ○5 | Contact CTA | `ContactBlock` | Email, LinkedIn, CV (PDF) |
+| ★1 | Hero | `HomeHero` | A short chat: who, where, experience. The navigation buttons follow it |
+| ★2 | Selected work | `SectionTitle` + `ProjectGrid` (bento) | All projects of the build by `order`. Card: cover, shortTitle, company logo |
+| ★3 | About me | `AboutIntro` (`SectionTitle`, intro, `Portrait`) | Two short paragraphs |
+| ★4 | Experience, career, education | `AboutSections` (`ExperienceList`, `Timeline` + `CareerEntry`) | Career newest first |
+| ★5 | Contact | `ContactBlock` | Email, LinkedIn, CV (PDF) |
 | ★6 | Footer | `SiteFooter` | |
 
 ### 3.4 About
-
-| # | Block | Module |
-|---|---|---|
-| ★1 | Page header | `PageHeader`: positioning H1, 2 intro paragraphs |
-| ○2 | Portrait | `Figure` (4–5 cols next to the intro on md+) |
-| ○3 | What I do | 3× `ImageText` without images, or a short list: end-to-end, systems, vision |
-| ★4 | Career | `SectionTitle` + `CareerEntry` per role (newest first) |
-| ○5 | Education | `CareerEntry` |
-| ★6 | Contact | email, LinkedIn, CV download |
+No separate page: the content is on the home page (3.3). `/about/` forwards to `/#about`.
 
 ### 3.5 Other page types (when needed)
 - **Imprint / Privacy:** `PageHeader` (no intro) + prose at `.measure-text`, Body style.
@@ -152,7 +145,7 @@ Same frame, with these sections suggested: **Where we were** (Comparison: today)
 - **Media measure:** 10 cols (xl, lg, md) → 12 (sm, xs). Embeds and grids use 12. All measures sit inside the grid padding.
 - **Vertical rhythm:** `--chapter-gap` (80 → 160 px fluid) between sections; `--space-4` (20 px) between modules inside a section; `--space-3` (12 px) between a heading and its body. In a story section's media slot a new group (`MediaText`, or a `Diagram` with a headline) gets `--space-8` (80 px) extra above it, 100 px in total; the first item has none.
 - **Hero:** `--hero-top` (60 → 160 px) above the H1.
-- **Section backgrounds:** `--bg-primary` by default (grouped context: gray base, white cards via `--bg-secondary`). `--bg-secondary` for raised sections, mock, schema and chart stages. `.section--pure` (standard context: white or black base, gray cards) only for the sections that hold the teasers (Outcome and Other projects, Home grid), applied consistently on all pages.
+- **Section backgrounds:** `--bg-primary` by default (grouped context: gray base, white cards via `--bg-secondary`). `--bg-secondary` for raised sections, mock, schema and chart stages. `.section--pure` (standard context: white or black base, gray cards) only for the sections that hold the teasers (Home, Other projects), applied consistently on all pages.
 - **Overlaps** (stamp, arrow) use CSS `translate`/negative margins inside the component only, and are reduced by 50 % below 768 px.
 
 ---
@@ -166,8 +159,8 @@ Same frame, with these sections suggested: **Where we were** (Comparison: today)
 | 768–991 (md) | Grid 720 fixed. Text 9, media 10 cols. Pairs stay side by side |
 | 544–767 (sm) | All rows stack. Image inner padding 0. Radius 12 |
 | < 544 (xs) | Same as sm. Hero type at minimum. Embeds → poster placeholder + note (all embeds, below 992 px) |
-| touch devices | No hover-only information. The home stage works without a pointer (scroll or timer) |
-| reduced motion | No reveal, teaser hover zoom or doodle animation (static arrangement) |
+| touch devices | No hover-only information. The home hero works without a pointer |
+| reduced motion | No reveal, teaser hover zoom or chat animation |
 
 ---
 

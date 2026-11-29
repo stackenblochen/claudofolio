@@ -23,7 +23,6 @@ Dark is the default. The nav switch (`ThemeSwitch`) is an icon button in the des
 - Semantic colour tokens use `light-dark(light, dark)`; `color-scheme` follows the theme.
 - Components use only semantic tokens (`--bg-primary`, `--text-default`, `--text-strong`, `--accent-*` …), never palette steps (`--gray-*`) or hex.
 - White-only SVG logos get `filter: var(--filter-logo)` (inverted in light mode). The confidential stamp is never filtered.
-- Single-colour pictures that must follow the theme (black or white doodles) are inverted in the matching theme; see `DoodleStack`.
 - Weights and letter spacing differ by theme (see 4.2): light mode needs more weight on a light page, and Geist gets wider as it gets bolder, so light mode is tightened by the same step.
 
 ## 2. Breakpoints
@@ -131,8 +130,9 @@ Named `<intensity>-<tonality>`: intensity `soft` | `calm` | `active`, tonality `
 
 | Role | Family | Notes |
 |---|---|---|
-| Everything | **Geist** (variable woff2, weights 300–800) | `--font-sans` |
-| Highlighted words in titles | **Telma Bold** (woff2, weight 700, Fontshare, free licence) | `--font-highlight`; declared in `Base.astro`, files in `public/fonts/` |
+| Body and UI | **Geist** (variable woff2, weights 300–800) | `--font-sans` |
+| Headlines (`.t-title`, card titles) | **Clash Display** (woff2, Fontshare, free licence) | `--font-headline`; declared in `Base.astro`, files in `public/fonts/` |
+| Spare highlight face | **Telma** | `--font-highlight`; not used for title highlights any more, kept for a quick switch back |
 | Mono labels (schemas) | system mono stack | `--font-mono` |
 
 ### 5.2 Roles
@@ -142,9 +142,9 @@ Eight roles, applied with a class. The semantic level (`h1`, `h2` …) and the l
 | Class | Size (mobile → desktop) | Line height | Weight (dark / light) | Letter spacing (dark / light) | Role |
 |---|---|---|---|---|---|
 | `.t-display` | 50 → 120 px | 56 → 108 px | 600 / 700 | 0 / −0.011em | Reserved display style |
-| `.t-title` | 36 → 80 px | 46 → 100 px | 700 / 800 | −0.0025em / −0.0135em | H1: page titles, case titles, the home stage headline |
+| `.t-title` | 36 → 80 px | 46 → 100 px | 700 / 800 | −0.0025em / −0.0135em | H1: page and case titles |
 | `.t-quote` | 30 → 56 px | 38 → 68 px | 700 / 800 | −0.0025em / −0.0135em | The design vision statement (`Quote`); highlights only coloured salmon |
-| `.t-heading` | 26 → 34 px | 32 → 44 px | 700 | 0 | Section titles, the home subline, company names |
+| `.t-heading` | 26 → 34 px | 32 → 44 px | 700 | 0 | Section titles, company names |
 | `.t-subheading` | 18 → 24 px | 26 → 32 px | 700 | 0 | Sub-headings, card titles, roles, intro paragraphs (About, Overview) |
 | `.t-body` | 16 → 19 px | 25.6 → 28.5 px (phones below 768 px: 1.45 × the size, about 23.2 px at 16 px) | 300 / 400 | 0 / −0.007em | Paragraphs, lists, meta values |
 | `.t-label` | 15 → 18 px | 24 → 26 px | 300 | 0 | Eyebrows, meta labels, dates, footer |
@@ -154,11 +154,10 @@ All sizes are fluid (`clamp()`), so every step shrinks monotonically as the view
 
 ### 5.3 Title with highlighted words
 
-H1 titles are Clash Display; selected words switch to Telma Bold. In `PageHeader` and `CaseHero` the title text takes `*word*` markup (`highlight()` in `src/lib/site.ts`), which renders `<em>`; `.t-title em` sets the Telma face and the salmon `--accent-primary`. Titles in frontmatter may contain the markup; `plain()` strips it for `<title>`, labels and props that expect plain text. On the home stage the name is a plain `<em>`, styled the same way.
+H1 titles are Clash Display; selected words turn salmon. In `PageHeader` and `CaseHero` the title text takes `*word*` markup (`highlight()` in `src/lib/site.ts`), which renders `<em>`; `.t-title em` keeps the face and weight of the headline and colours the word in `--accent-primary`. Titles in frontmatter may contain the markup; `plain()` strips it for `<title>`, labels and props that expect plain text.
 
 - Highlight one word, two at most. Never a whole line.
-- Highlights are Telma Bold (700) in both themes; Telma ends at Black (900) and is enlarged by 10 % (`size-adjust`) to match Clash Display.
-- Dark and light weights/spacing of the surrounding Geist follow 5.2.
+- Weights and spacing follow 5.2.
 
 ### 5.4 Running text
 
@@ -180,6 +179,8 @@ H1 titles are Clash Display; selected words switch to Telma Bold. In `PageHeader
 | `--space-10` | 160 | |
 
 Fluid section tokens: `--section-y` (48 → 96 px), `--chapter-gap` (80 → 160 px, between sections and from the last section to the Outcome (which is the last section); its own value, not tied to `--section-y`), `--hero-top` (60 → 160 px above the H1). Sections use `.section` (vertical padding `--section-y`); chapters sit in `.chapter-flow`. Spacing between modules comes from the parent layout, not from margins on each module.
+
+Below 768 px `--section-y` and `--chapter-gap` are fixed and tighter (40 px and 56 px).
 
 Section backgrounds: `.section--raised`, `.section--black` (page background), `.section--pure` (teaser sections).
 
@@ -207,7 +208,7 @@ Two kinds of link (plus nav and teaser), defined once in `base.css` (token `--ac
 | Text link (`.link`; every `<a>` inside `.prose`) | `--text-strong` with a 1 px underline in the same colour, offset 4 px | the underline becomes salmon and 2 px |
 | Quiet link (`.link--quiet`, the footer) | `--text-default` with a 1 px underline in that colour | `--text-strong` and a 2 px salmon underline |
 | Link that leaves the page (`href` starting with `http` or `mailto:`, or ending in `.pdf`; on both kinds) | as above, followed by a small arrow (↗) | as above |
-| Nav item (desktop) | Pill with a blurred translucent background (`--bg-glass`, `backdrop-filter: blur(16px)`), `--text-strong` | `--fill`; the current page looks the same |
+| Nav item (desktop) | Pill with a blurred translucent background (`--bg-glass`, `backdrop-filter: blur(16px)`), `--text-strong`; current page on `--fill` | solid `--accent-primary`, white text in light mode, near-black in dark mode |
 | Project teaser | the whole panel is the link | grows 1.5 %, border and a lifted shadow (`--shadow-elevated`) (pointer devices from 992 px, not with reduced motion) | |
 | Focus | 2 px `--accent-primary` outline, 4 px offset (`:focus-visible`) on every interactive element | |
 | Selection | salmon background, black text | |
@@ -219,10 +220,10 @@ Ghost pill (outline, no fill) for a page-level action or link (`.btn` in `base.c
 | State | Spec |
 |---|---|
 | Default | `--text-strong` text, 1 px `--text-strong` border, transparent |
-| Hover | text and border `--accent-primary` (salmon), 12 % salmon tint behind |
+| Hover | solid `--accent-primary` background and border, white text in light mode, near-black in dark mode |
 | Focus | 2 px `--accent-primary` outline, 2 px offset |
 
-Pill radius, `--space-3` / `--space-5` padding, `--weight-emphasis`. Several buttons sit in a row with a `--space-3` gap and wrap on small screens. Used on the home stage ("View work" scrolls to `#selected-work`, "About me" opens the About page). Live reference: `/styleguide#button`.
+Pill radius, `--space-3` / `--space-5` padding, `--weight-emphasis`. Several buttons sit in a row with a `--space-3` gap and wrap on small screens. Used under the home chat as the main navigation ("Work", "About me", "Contact", all anchors on the home page). Live reference: `/styleguide#button`.
 
 ### Icon button
 
@@ -248,11 +249,11 @@ No information is available on hover only.
 
 | Element | Spec |
 |---|---|
-| Header (`SiteHeader`) | Wordmark left, text menu right ("Work" scrolls to the work section on the home page, "About me", "Contact"), main nav in `.t-label` at `--text-nav-size` (14 → 16 px). Height 54 / 56 / 64 px. Overlay menu below 768 px, with the `--overlay-menu` background |
+| Header (`SiteHeader`) | W mark left on the home page and the styleguide; sub pages show a round back arrow instead (case studies go to the work list, other pages home). Text menu right ("Work", "About me", "Contact") in `.t-label` size `--text-nav-size` (14 → 16 px). On the home page the menu appears once the hero buttons are scrolled away. Height 54 / 56 / 64 px. Overlay menu below 768 px (`--overlay-menu`), also listing Home. Below 768 px the header hides on scroll down and returns on scroll up |
 | Theme switch | Icon button in the desktop nav; "Theme" label above Dark / Light tabs in the mobile menu; see 1 |
-| Footer (`SiteFooter`) | One line at the text measure: copyright and imprint left, contact links (email, LinkedIn, CV) right; wraps on mobile |
+| Footer (`SiteFooter`) | Wordmark above the text measure; copyright left, contact links (email, LinkedIn, CV) right; imprint and privacy on a second row |
 | Loading bar | Salmon bar at the top of the viewport during navigation |
-| Back to top | Appears after one viewport of scrolling |
+| Back to top | Round button with the rounded arrow (`BubbleArrow`), bottom right after one viewport of scrolling; solid salmon on hover |
 | Page transition | Fade out, then fade in (`Base.astro`) |
 
 ## 10. Motion
@@ -260,11 +261,11 @@ No information is available on hover only.
 | Effect | Spec |
 |---|---|
 | Section reveal | `.reveal`: scale 0.98 + 12 px rise + opacity, 700 ms `--ease-out`, on scroll-in (JS adds `.js` to `<html>`) |
-| Home doodle stack | Pictures pop up on their own every 2.5–4.5 s (max 3 visible, never over the headline); nothing reacts to the pointer |
+| Home chat | Plays once on load: typing bubble, then the message, one after another; the navigation buttons fade in at the end |
 | Teaser hover | See 8 (the former colour-split ripple is switched off, code kept in `src/lib/teaser-fx.ts`) |
 | Page and loading | Fade, loading bar |
 
-Everything respects `prefers-reduced-motion`: no reveal, no teaser hover zoom, a static doodle arrangement; `--duration-reveal` becomes 0.
+Everything respects `prefers-reduced-motion`: no reveal, no teaser hover zoom, the chat and its buttons shown at once; `--duration-reveal` becomes 0.
 
 ## 11. Graphic devices
 
@@ -273,4 +274,9 @@ Everything respects `prefers-reduced-motion`: no reveal, no teaser hover zoom, a
 - **Hand-drawn arrow** (`Arrow`): salmon, connects before/after or points to an embed. Decorative.
 - **Challenge / Solution marks:** ● in `--accent-primary`, ► in `--accent-positive`, label in strong text.
 - **Numbered outcome list:** `decimal-leading-zero`.
-- **Doodles:** the pictures in `src/assets/doodles/` (WebP, max 640 px). Black ones follow the theme to white in dark mode, white ones to black in light mode; add new single-colour pictures to the `BLACK` or `WHITE` set in `DoodleStack.astro`. The flat salmon marks are in the `ACCENT` set and are drawn in `--accent-primary`, so they follow the styleguide salmon.
+- **Doodles** (`DoodleStack`, `src/assets/doodles/`): an earlier home stage, kept in the code but not used on any page.
+- **Card tints:** `--tint-yellow` … `--tint-gray`, named by `teaserTint` in a case study's frontmatter; see L1 in `02-modules.md`.
+
+## 12. The styleguide page
+
+`/styleguide` is a page of its own (logo and theme switch in the header; no back arrow and no main menu, `DocNav` takes its place). Its documentation uses the mono face, so it stands apart from the modules shown, and no divider lines: sections are set apart by generous space and numbers. `DocTitle` (number such as 3.2, group name, headline) opens each section; the first section of a group starts with a large numbered box with a 1 px `--border` outline, without colour; the box reaches out of the text column, so its text stays on the same line as every other headline. `.doc-sub` marks sub-sections, tables use alternating row fills. `DocNav` is a sticky two-row navigation (numbered groups, then the sections of the group in view). Headings, navigation and descriptions sit on the text measure; only media and wide demos go beyond it. All of it lives in `src/components/styleguide/` and is used nowhere else; a new section gets an entry in `sections.ts` (page order) and a `DocTitle`.

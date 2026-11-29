@@ -23,9 +23,11 @@ interface Props {
 }
 const { current } = Astro.props;
 
-// Sub pages (case studies, imprint, 404) show a back arrow instead of the logo. Case studies go back to the work list, other pages to the home page.
+// Sub pages (case studies, imprint, 404) show a back arrow instead of the logo; the styleguide is a page of its own: it keeps the logo and the theme switch only,
+// and puts its own navigation (styleguide/DocNav.astro) in the menu's place. Case studies go back to the work list, other pages to the home page.
 const path = Astro.url.pathname.replace(/\/$/, '');
 const isHome = path === url('/').replace(/\/$/, '');
+const standalone = path === url('/styleguide').replace(/\/$/, '');
 const inProjects = path.startsWith(url('/projects'));
 const backHref = inProjects ? url('/#selected-work') : url('/');
 const backLabel = inProjects ? 'Back to selected work' : 'Back to home';
@@ -35,9 +37,9 @@ const items = NAV.map((n) => ({ ...n, href: url(n.href) }));
 const overlayItems = [{ label: 'Home', href: url('/') }, ...items];
 ---
 
-<header class="site-header" data-site-header data-nav-in-hero={isHome ? '' : undefined}>
+<header class="site-header" data-site-header data-nav-in-hero={isHome ? '' : undefined} data-bare={standalone ? '' : undefined}>
   <div class="container bar">
-    {!isHome
+    {!isHome && !standalone
       ? <a class="logo logo--back" href={backHref} aria-label={backLabel}><BubbleArrow dir="left" size={20} /></a>
       : logoStyle === 'wmark'
       ? <a class="logo logo--wmark" href={url('/')} aria-label={`${SITE.name}, home`} set:html={wmark} />
@@ -52,30 +54,30 @@ const overlayItems = [{ label: 'Home', href: url('/') }, ...items];
         : <a class="logo" href={url('/')} aria-label={`${SITE.name}, home`} set:html={logo} />}
 
     <div class="right">
-      <nav class="menu" aria-label="Main">
+      {!standalone && <nav class="menu" aria-label="Main">
         <ul role="list">
           {items.map((i) => (
             <li><a class="t-label" href={i.href} aria-current={current === i.label ? 'page' : undefined}>{i.label}</a></li>
           ))}
         </ul>
-      </nav>
+      </nav>}
       <ThemeSwitch />
     </div>
 
-    <button class="burger" type="button" aria-expanded="false" aria-controls="overlay-menu" data-burger>
+    {!standalone && <button class="burger" type="button" aria-expanded="false" aria-controls="overlay-menu" data-burger>
       <span class="sr-only">Menu</span>
       <span class="bars" aria-hidden="true"></span>
-    </button>
+    </button>}
   </div>
 
-  <div class="overlay" id="overlay-menu" hidden data-overlay>
+  {!standalone && <div class="overlay" id="overlay-menu" hidden data-overlay>
     <nav aria-label="Main (overlay)">
       <ul role="list">
         {overlayItems.map((i) => <li><a class="t-heading" href={i.href} aria-current={current === i.label ? 'page' : undefined}>{i.label}</a></li>)}
       </ul>
     </nav>
     <ThemeSwitch variant="tabs" />
-  </div>
+  </div>}
 </header>
 
 <style>
@@ -155,6 +157,10 @@ const overlayItems = [{ label: 'Home', href: url('/') }, ...items];
     .right { display: flex; }
     .burger, .overlay { display: none; }
   }
+  /* styleguide: no menu, the theme button at every width; clicks pass through the empty part of the header to the page's navigation under it */
+  .site-header[data-bare] { pointer-events: none; }
+  .site-header[data-bare] .right { display: flex; }
+  .site-header[data-bare] .bar > :global(*) > :global(*), .site-header[data-bare] .logo { pointer-events: auto; }
 </style>
 
 <script>

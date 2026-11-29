@@ -1,0 +1,98 @@
+---
+/**
+ * Styleguide only: sticky section navigation at the top of the page. Row 1 lists the groups, row 2 the sections of the group in view.
+ * From 768 px row 1 sits in the site header, between the logo and the theme button; on phones the bar sits under the header.
+ * Without JavaScript all section rows are shown.
+ */
+import { DOC_GROUPS as groups, pad } from './sections';
+---
+
+<nav class="docnav" aria-label="Styleguide sections" data-docnav>
+  <div class="container">
+    <div class="measure-text">
+    <ul class="groups" role="list">
+      {groups.map((g, i) => <li><a href={`#${g.items[0].id}`} data-group={i}><span class="no" aria-hidden="true">{pad(i + 1)}</span> {g.name}</a></li>)}
+    </ul>
+    {groups.map((g, i) => (
+      <ul class="items" role="list" data-items={i} aria-label={g.name}>
+        {g.items.map((it) => <li><a href={`#${it.id}`} data-section={it.id}>{it.label}</a></li>)}
+      </ul>
+    ))}
+    </div>
+  </div>
+</nav>
+
+<style>
+  .docnav { position: sticky; top: var(--header-h); margin-top: var(--header-h); z-index: 99; background: var(--bg-primary); font-family: var(--font-mono); font-size: 0.8125rem; transition: top 260ms ease; }
+  @media (max-width: 767px) {
+    /* once stuck, the bar also fills the strip behind the floating site header, so no content shows through between them */
+    .docnav[data-stuck]::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: var(--header-h); background: var(--bg-primary); }
+    /* the site header slides away on scroll down, the bar moves up into its place */
+    :global(body:has(.site-header[data-hidden])) .docnav { top: 0; }
+  }
+  @media (min-width: 768px) {
+    .docnav { top: 0; margin-top: 0; }
+    .groups { height: var(--header-h); box-sizing: border-box; align-items: center; }
+  }
+  /* the rows reach one pill padding past the text column on both sides, so the first label sits on the column edge */
+  ul { display: flex; gap: var(--space-1); margin: 0 calc(-1 * var(--space-3)); padding: var(--space-2) 0; list-style: none; overflow-x: auto; scrollbar-width: none; }
+  li { flex: none; }
+  a { display: block; padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill); color: var(--text-default); text-decoration: none; white-space: nowrap; }
+  a:hover { color: var(--text-strong); background: var(--fill); }
+  a:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: -2px; }
+  .groups a { text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-strong); }
+  .groups a[aria-current] { background: var(--text-strong); color: var(--bg-primary); }
+  .no { opacity: 0.55; }
+  .items a[aria-current] { color: var(--text-strong); background: var(--fill); }
+  :global(.js) .items:not([data-active]) { display: none; }
+  @media (prefers-reduced-motion: reduce) { .docnav { transition: none; } }
+</style>
+
+<script>
+  let ac: AbortController | undefined;
+  document.addEventListener('astro:page-load', () => {
+    ac?.abort();
+    const nav = document.querySelector<HTMLElement>('[data-docnav]');
+    if (!nav) return;
+    ac = new AbortController();
+    const { signal } = ac;
+    const sections = [...document.querySelectorAll<HTMLElement>('[data-doc-section]')];
+    const links = [...nav.querySelectorAll<HTMLAnchorElement>('[data-section]')];
+    let current = '';
+
+    // keeps a link visible inside its scrolling row, without ever scrolling the page
+    const reveal = (a: HTMLElement) => {
+      const row = a.closest('ul')!;
+      const r = a.getBoundingClientRect(), box = row.getBoundingClientRect();
+      if (r.left < box.left || r.right > box.right) row.scrollLeft += r.left - box.left - (box.width - r.width) / 2;
+    };
+
+    // the bar's height, used as the scroll offset of the section anchors; measured after a row is shown
+    const measure = () => document.documentElement.style.setProperty('--docnav-h', `${nav.offsetHeight}px`);
+
+    const update = () => {
+      measure();
+      const top = parseFloat(getComputedStyle(nav).top) || 0;
+      nav.toggleAttribute('data-stuck', top > 0 && window.scrollY > 0 && nav.getBoundingClientRect().top <= top + 1);
+      // generous: on phones a jump lands one header height lower, because the header slides away while scrolling
+      const line = nav.getBoundingClientRect().bottom + 96;
+      const id = (sections.filter((s) => s.getBoundingClientRect().top <= line).pop() ?? sections[0])?.id;
+      if (!id || id === current) return;
+      current = id;
+      const active = links.find((a) => a.dataset.section === id);
+      if (!active) return;
+      const group = active.closest<HTMLElement>('[data-items]')!.dataset.items!;
+      links.forEach((a) => a.toggleAttribute('aria-current', a === active));
+      nav.querySelectorAll<HTMLElement>('[data-items]').forEach((u) => u.toggleAttribute('data-active', u.dataset.items === group));
+      nav.querySelectorAll<HTMLElement>('[data-group]').forEach((a) => {
+        a.toggleAttribute('aria-current', a.dataset.group === group);
+        if (a.dataset.group === group) reveal(a);
+      });
+      reveal(active);
+      measure();
+    };
+    window.addEventListener('scroll', update, { passive: true, signal });
+    window.addEventListener('resize', update, { signal });
+    update();
+  });
+</script>

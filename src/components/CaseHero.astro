@@ -48,7 +48,7 @@ const bg = background ? (typeof background === 'string' ? background : backgroun
 </section>
 
 <style>
-  .hero { position: relative; padding-top: var(--hero-top); padding-bottom: var(--space-6); isolation: isolate; }
+  .hero { position: relative; padding-top: var(--hero-top); padding-bottom: var(--space-6); isolation: isolate; overflow-x: clip; /* the glow is wider than the cover and must not widen the page on phones */ }
   /* without the label eyebrow the headline keeps the room the labels took (a pill of about 27 px plus 12 px of space) */
   .hero.no-eyebrow { padding-top: calc(var(--hero-top) + 2.5rem); }
   /* The backdrop hero is a dark image band in both themes: it resolves the semantic tokens as dark, so the title stays light in light mode. */

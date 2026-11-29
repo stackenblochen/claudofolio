@@ -1,0 +1,49 @@
+---
+/**
+ * Styleguide only: the heading of one documentation section, on the text measure, in the mono face so it is easy to tell apart from the
+ * headlines of the modules shown underneath. No rules: sections are set apart by space and a number ("3.2"), and the first section of a
+ * group opens with a large numbered box with a light gray outline. `id` is the nav anchor and picks number and group from sections.ts.
+ */
+import { DOC_GROUPS, pad } from './sections';
+
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+const g = DOC_GROUPS.findIndex((group) => group.items.some((item) => item.id === id));
+if (g < 0) throw new Error(`DocTitle: "${id}" is missing in sections.ts`);
+const group = DOC_GROUPS[g];
+const i = group.items.findIndex((item) => item.id === id);
+---
+
+<div class:list={['container doc-title', { first: i === 0 }]} id={id} data-doc-section>
+  <div class="measure-text">
+    {i === 0 && (
+      <div class="opener">
+        <span class="big" aria-hidden="true">{pad(g + 1)}</span>
+        <p>{group.name}</p>
+      </div>
+    )}
+    <p class="number">{g + 1}.{i + 1} <span>{group.name}</span></p>
+    <h2><slot /></h2>
+  </div>
+</div>
+
+<style>
+  .doc-title { margin-top: var(--space-9); padding-block: var(--space-5) var(--space-6); scroll-margin-top: calc(var(--header-h) + var(--docnav-h, 0px) - 1px); }
+  .doc-title.first { margin-top: var(--space-10); }
+  @media (min-width: 768px) {
+    .doc-title { margin-top: var(--space-10); scroll-margin-top: calc(var(--docnav-h, 0px) - 1px); }
+    .doc-title.first { margin-top: calc(var(--space-10) + var(--space-7)); }
+  }
+  /* the box reaches out of the text column by its padding (and border), so its text sits on the same line as every other headline */
+  .opener { --pad-x: var(--space-3); margin-inline: calc(-1 * var(--pad-x) - 1px); border: 1px solid var(--border); border-radius: var(--radius-l); padding: var(--space-6) var(--pad-x); margin-bottom: var(--space-8); min-height: 14rem; display: flex; flex-direction: column; justify-content: flex-end; }
+  @media (min-width: 768px) { .opener { --pad-x: var(--space-6); padding-block: var(--space-7) var(--space-6); min-height: 18rem; } }
+  .opener .big, .opener p, .number, h2 { margin-block: 0; font-family: var(--font-mono); word-spacing: normal; letter-spacing: 0; color: var(--text-strong); }
+  .big { font-size: clamp(4rem, 12vw, 7.5rem); line-height: 1; font-weight: 300; margin-left: -0.06em; /* the digit's side bearing: lines the ink up optically */ }
+  .opener p { font-size: 1.25rem; text-transform: uppercase; letter-spacing: 0.08em; margin-top: var(--space-3); }
+  .number { font-size: 1rem; margin-bottom: var(--space-3); }
+  .number span { color: var(--text-default); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.8125rem; margin-left: var(--space-3); }
+  h2 { font-size: 1.75rem; line-height: 1.3; font-weight: 500; }
+  @media (min-width: 992px) { h2 { font-size: 2.125rem; } }
+</style>
