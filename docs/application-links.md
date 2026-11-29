@@ -41,7 +41,9 @@ No commit is needed for a new application: the registry is git-ignored and the r
 
 ## How it works
 
-- `tools/build-links.mjs` writes tiny redirect pages into the web root of the release. They forward to `/portfolio/?utm_source=<slug>&utm_medium=link&utm_campaign=application`.
+- `tools/build-links.mjs` writes one folder per slug into the web root of the release, with two files:
+  - `.htaccess`: a server-side `RedirectMatch 302` to `https://hallo-wl.de/portfolio/?utm_source=<slug>&utm_medium=link&utm_campaign=application`. One hop that every tool follows, also ATS link checkers, link previews and AI readers that ignore meta refresh and JavaScript. mod_alias runs before Apache adds the trailing slash, so `/acme` goes straight to the portfolio. The file is hidden: upload it with the folder.
+  - `index.html`: the fallback if the server ignored the `.htaccess` (meta refresh and JavaScript), with title, description and preview image so a preview never looks empty.
 - `src/layouts/Base.astro` (live build only, next to the Umami script) reads `utm_campaign=application` and calls `umami.identify(<slug>, { via })` for that visit. Nothing is stored in the browser (no cookie, no localStorage), so no consent banner is needed. Later visits of the same person without the link are not matched to the company.
 - Click events: `CV download`, `Email click`, `LinkedIn click` (property `where`: `footer` or `contact`), and `Case study unlocked` (property `page`) when someone enters the case study password.
 

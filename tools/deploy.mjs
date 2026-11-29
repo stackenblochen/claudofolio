@@ -29,7 +29,7 @@ const backupOld = args.has('--backup-old-index');
 const full = args.has('--full');
 const record = args.has('--record');
 const MANIFEST = '.deploy-manifest.json';
-const OUR_MARK = 'Continue to the portfolio'; // text of tools/release-index.html
+const OUR_MARK = 'continue to the portfolio'; // text of tools/release-index.html
 
 const need = ['FTP_HOST', 'FTP_USER', 'FTP_PASSWORD'].filter((k) => !process.env[k]);
 if (need.length) fail(`Missing in .env: ${need.join(', ')} (see .env.example).`);

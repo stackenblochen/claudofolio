@@ -1,0 +1,2 @@
+# Server-side redirect for the bare domain (tools/root.htaccess); release/index.html is the fallback.
+RedirectMatch 302 ^/$ https://hallo-wl.de/portfolio/
