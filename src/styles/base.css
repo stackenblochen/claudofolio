@@ -97,6 +97,12 @@ button { font: inherit; color: inherit; }
 /* Section numbers ("— 01" above story section and outcome headings): Geist at the body weight (300 dark / 400 light), 24 px, 32 px from 992 px, in the accent colour. */
 .t-number { display: block; font-family: var(--font-sans); font-style: normal; font-weight: var(--text-body-weight); letter-spacing: var(--text-body-ls); font-size: 1.5rem; line-height: 1; color: var(--accent-primary); margin-bottom: var(--space-2); }
 @media (min-width: 992px) { .t-number { font-size: 2rem; } }
+/* Anchor target for a home chapter (a block that starts with the chapter gap, the dash and a `.t-heading`). Default: it lands with the dash clear of the header.
+ * Where the header leaves room beside the headline, the headline lands on the header's centre line, level with the logo and the menu (the dash scrolls out). */
+.chapter-anchor { scroll-margin-top: calc(var(--header-h) + var(--space-6) - var(--chapter-gap)); }
+@media (min-width: 992px) {
+  .chapter-anchor { scroll-margin-top: calc(var(--header-h) / 2 - var(--chapter-gap) - 2rem - var(--space-2) - var(--text-heading-lh) / 2); } /* 2rem: the dash's height at this width */
+}
 /* Highlighted words inside a title (`*word*` in the text): the same Clash Display weight as the rest of the headline, in salmon. (The Telma highlight is kept in tokens.css as --font-highlight for a quick switch back.) */
 .t-title em { font-family: var(--font-headline); font-style: normal; font-weight: inherit; color: var(--accent-primary); }
 /* In the quote the highlighted words are only coloured: same face, style and weight as the rest of the statement. */

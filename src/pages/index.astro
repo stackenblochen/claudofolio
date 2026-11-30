@@ -17,12 +17,12 @@ const projects = await getTeasers();
   <HomeHero />
 
 
-  <section id="selected-work" class="work section section--pure" aria-labelledby="work">
+  <section id="selected-work" class="work section section--pure chapter-anchor" aria-labelledby="work">
     <SectionTitle id="work" chapter>Selected work</SectionTitle>
     <div class="container grid-wrap"><ProjectGrid items={projects} /></div>
   </section>
 
-  <section id="about" class="work section section--pure" aria-labelledby="about-title">
+  <section id="about" class="work section section--pure chapter-anchor" aria-labelledby="about-title">
     <AboutIntro />
   </section>
 
@@ -36,7 +36,6 @@ const projects = await getTeasers();
 </Base>
 
 <style>
-  .work { padding-top: 0; /* the "View work" button lands here: the section starts a chapter gap above the red dash, so pull the target down to leave the dash and headline clear of the header */
-    scroll-margin-top: calc(var(--header-h) + var(--space-6) - var(--chapter-gap)); }
+  .work { padding-top: 0; }
   .grid-wrap { margin-top: var(--space-6); }
 </style>
